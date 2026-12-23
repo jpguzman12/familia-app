@@ -1,10 +1,12 @@
-// Clave familiar, sesión y límite de intentos.
+// Clave familiar (opcional), sesión y límite de intentos.
+// Por decisión de la familia, sin CLAVE_FAMILIAR el acceso es libre: quien tenga el enlace ve y cambia todo.
 import { createHmac, scryptSync, timingSafeEqual } from "node:crypto";
 import { databaseUrl, getPool } from "./db.js";
 
 const COOKIE = "familia_sesion", DAYS = 180, MIN = 10;
 const clean = (s) => s.normalize("NFC").trim();
 const familyKey = () => clean(process.env.CLAVE_FAMILIAR ?? "");
+export const isOpen = () => !familyKey();
 
 let cache = { key: "", secret: Buffer.alloc(0) };
 /** El sello de las sesiones sale de la clave: al cambiarla en Vercel, todos los dispositivos deben volver a entrar. */
@@ -18,13 +20,14 @@ const same = (a, b) => timingSafeEqual(createHmac("sha256", "comparar").update(a
 
 export const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers } });
 
-/** Si falta configurar algo, nadie entra. Nunca queda abierta por descuido. */
+/** Una clave demasiado corta no abre la página: se pide corregirla. */
 export function notConfigured() {
-  if (familyKey().length < MIN) return json({ code: "falta_clave", minimo: MIN }, 503);
+  if (!isOpen() && familyKey().length < MIN) return json({ code: "falta_clave", minimo: MIN }, 503);
   if (!databaseUrl()) return json({ code: "falta_base" }, 503);
   return null;
 }
 export function hasSession(request) {
+  if (isOpen()) return true;
   const raw = (request.headers.get("cookie") ?? "").split(/;\s*/).find((c) => c.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1) ?? "";
   const [until, seal = ""] = raw.split(".");
   return /^\d+$/.test(until) && Number(until) > Date.now() && same(seal, sign(`sesion:${until}`));
@@ -40,6 +43,7 @@ export async function readJson(request, max) {
   try { return JSON.parse(text); } catch { return null; }
 }
 export async function openSession(request) {
+  if (isOpen()) return json({ ok: true });
   const body = await readJson(request, 2000);
   if (typeof body?.clave !== "string") return json({ code: "datos_invalidos" }, 400);
   const pool = await getPool();

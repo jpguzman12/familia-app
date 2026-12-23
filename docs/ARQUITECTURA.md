@@ -31,7 +31,7 @@ server/, api/  Clave familiar y base de datos (solo versión con clave)
 Los datos pasan de una a otra con **Descargar copia** y **Restaurar una copia**.
 
 ## Versión con clave
-- `api/entrar.js` cambia la clave por una sesión firmada (cookie HttpOnly). `api/datos.js` exige esa sesión para leer y guardar.
+- `api/entrar.js` cambia la clave por una sesión firmada (cookie HttpOnly). `api/datos.js` exige esa sesión para leer y guardar. Sin `CLAVE_FAMILIAR`, el acceso es libre.
 - Cada guardado es una transacción que pone en fila a los dispositivos y sube una versión. La página pregunta por la versión cada 8 segundos, solo si está a la vista.
 - El código de la página se puede leer sin la clave. Por eso `vite.config.ts` cambia `seed.ts` por `seed-vacio.ts`: no pongas datos de la familia en los componentes.
 - Pruebas con base real: `PRUEBAS_DATABASE_URL=… npm test` (borra las tablas de esa base). Prueba local completa: `npm run vercel-build` y `npm run familia`.

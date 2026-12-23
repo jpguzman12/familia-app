@@ -1,4 +1,6 @@
-# Publicar con enlace propio y clave familiar
+# Publicar con enlace propio
+
+**La clave es opcional.** Sin la variable `CLAVE_FAMILIAR` la página abre directo y cualquiera con el enlace puede ver y cambiar todo. Para pedir clave, crea la variable y pulsa **Redeploy**; para quitarla, elimínala y vuelve a publicar.
 
 No hace falta usar la terminal. Los nombres de los botones pueden variar un poco.
 
@@ -7,7 +9,7 @@ En la versión de Claude: **Configuración → Descargar copia de seguridad**. G
 
 ## 2. Importar en Vercel
 1. **Add New → Project** y **Import** en `familia-app`. Si no aparece, usa **Adjust GitHub App Permissions** y dale acceso.
-2. En **Environment Variables** agrega `CLAVE_FAMILIAR` con la clave que elijan: 10 caracteres o más, por ejemplo tres palabras que no se relacionen con ustedes.
+2. Opcional: en **Environment Variables** agrega `CLAVE_FAMILIAR` con la clave que elijan: 10 caracteres o más, por ejemplo tres palabras que no se relacionen con ustedes.
 3. Pulsa **Deploy**.
 
 ## 3. Conectar la base de datos
@@ -15,12 +17,12 @@ En la versión de Claude: **Configuración → Descargar copia de seguridad**. G
 2. **Deployments → ⋯ → Redeploy**. Las tablas se crean solas.
 
 ## 4. Entrar
-1. Abre la dirección `.vercel.app`, escribe la clave y elige la copia del paso 1.
-2. En cada celular: abrir el enlace, escribir la clave una vez y **Agregar a pantalla de inicio**.
+1. Abre la dirección `.vercel.app`, escribe la clave, si la tiene, y elige la copia del paso 1.
+2. En cada celular: abrir el enlace y **Agregar a pantalla de inicio**.
 3. Marca algo en un dispositivo y compruébalo en otro.
 
 ## Seguridad
-- Sin la clave no se ve ningún dato. Quien la tiene puede ver y cambiar todo.
+- Con clave, sin ella no se ve ningún dato. Quien la tiene puede ver y cambiar todo.
 - Tras 10 intentos fallidos hay que esperar 15 minutos.
 - La sesión dura 180 días. Si se pierde un celular o alguien supo la clave: cambia `CLAVE_FAMILIAR` en **Settings → Environment Variables** y pulsa **Redeploy**. Todos deben volver a entrar.
 - No guardes la clave ni copias de seguridad en el repositorio. Descarga una copia de vez en cuando.

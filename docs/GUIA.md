@@ -12,7 +12,7 @@ Toquen **Escribir cómo salió** en la actividad. Elijan "Cumplida" o "No se cum
 En **Resumen → Historial por semanas**, toquen una semana para ver qué se cumplió, qué no y lo que escribieron. Las semanas no se borran al empezar otra, y se pueden corregir.
 
 ## Usarla en tres o más dispositivos
-Usen la versión con clave familiar: abran el enlace en cada uno y escriban la clave una sola vez. Lo que marca uno aparece en los demás en unos segundos. La página de Claude, en cambio, pide una cuenta con permiso de edición. El archivo `.html` no se comparte entre dispositivos.
+Usen la versión con enlace propio y ábranla en cada uno. Si tiene clave, se escribe una sola vez. Lo que marca uno aparece en los demás en unos segundos. La página de Claude, en cambio, pide una cuenta con permiso de edición. El archivo `.html` no se comparte entre dispositivos.
 
 ## Cambiar una actividad
 Toquen su nombre. Pueden cambiar responsable, día, hora, duración y notas.

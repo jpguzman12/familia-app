@@ -3,12 +3,15 @@ import { COLS, type Backend } from "./types";
 
 export type Access = "ok" | "sin_sesion" | "falta_clave" | "falta_base" | "clave_incorrecta" | "muchos_intentos" | "sin_conexion" | "error_servidor";
 const EVERY = 8000;
+let free = false;
+/** Sin clave en el servidor: cualquiera con el enlace entra. */
+export const isFree = () => free;
 
-async function call(path: string, method = "GET", body?: unknown): Promise<{ code: Access; data: { version?: string; data?: Data } }> {
+async function call(path: string, method = "GET", body?: unknown): Promise<{ code: Access; data: { version?: string; data?: Data; libre?: boolean } }> {
   let r: Response;
   try { r = await fetch(path, { method, credentials: "same-origin", cache: "no-store", signal: AbortSignal.timeout(20_000), ...(body === undefined ? {} : { headers: { "content-type": "application/json" }, body: JSON.stringify(body) }) }); } catch { return { code: "sin_conexion", data: {} }; }
   const data = await r.json().catch(() => null);
-  if (r.ok && data) return { code: "ok", data };
+  if (r.ok && data) { if ("libre" in data) free = data.libre; return { code: "ok", data }; }
   return { code: data?.code ?? "error_servidor", data: {} };
 }
 export const checkAccess = async () => (await call("/api/datos")).code;

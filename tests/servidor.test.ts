@@ -21,16 +21,24 @@ it("el servidor combina cambios igual que la página", () => {
   const a = { marks: { x: { st: "hecha", ov: { start: "08:00" } } } }, b = { marks: { x: { ov: null, txt: "ok" }, y: { st: "proceso" } } };
   expect(merge(a, b)).toEqual(pageMerge(a, b));
 });
-it("sin configurar, nadie entra", async () => {
+it("sin base de datos avisa, y una clave corta no abre la página", async () => {
   delete process.env.CLAVE_FAMILIAR;
-  for (const r of [await GET(req("datos")), await login("")]) expect([r.status, (await r.json()).code]).toEqual([503, "falta_clave"]);
+  expect((await (await GET(req("datos"))).json()).code).toBe("falta_base");
   process.env.CLAVE_FAMILIAR = "corta";
-  expect((await login("corta")).status).toBe(503);
+  for (const r of [await GET(req("datos")), await login("corta")]) expect([r.status, (await r.json()).code]).toEqual([503, "falta_clave"]);
 });
 describe.skipIf(!url)("servidor con base de datos", () => {
   beforeAll(() => { process.env.DATABASE_URL = url; });
   beforeEach(async () => { process.env.CLAVE_FAMILIAR = KEY; await (await getPool()).query("truncate familia_documentos, familia_intentos"); });
   afterAll(closePool);
+  it("sin clave configurada el acceso es libre; al ponerla, se vuelve a pedir", async () => {
+    delete process.env.CLAVE_FAMILIAR;
+    expect((await POST(req("datos", "POST", { ops: [{ type: "set", col: "config", id: "familia", data: { a: 1 } }] }))).status).toBe(200);
+    expect(await (await GET(req("datos"))).json()).toMatchObject({ libre: true, data: { config: { familia: { a: 1 } } } });
+    const c = (await login("")).headers.get("set-cookie") ?? "";
+    process.env.CLAVE_FAMILIAR = KEY;
+    expect((await GET(req("datos", "GET", undefined, c))).status).toBe(401);
+  });
   it("sin sesión no entrega ni guarda nada", async () => {
     for (const c of ["", "familia_sesion=", "familia_sesion=99999999999999.abc", "familia_sesion=1.2"]) {
       const g = await GET(req("datos", "GET", undefined, c)), p = await POST(req("datos", "POST", { ops: [{ type: "del", col: "config", id: "familia" }] }, c));
@@ -56,8 +64,8 @@ describe.skipIf(!url)("servidor con base de datos", () => {
     const c = await session(), ops = seedOps("2026-12-23");
     const { version } = await (await POST(req("datos", "POST", { ops }, c))).json();
     const got = await (await GET(req("datos", "GET", undefined, c))).json();
-    expect(got).toEqual({ version, data: ops.reduce(apply, emptyData()) });
-    expect(await (await GET(req(`datos?v=${version}`, "GET", undefined, c))).json()).toEqual({ version });
+    expect(got).toEqual({ version, libre: false, data: ops.reduce(apply, emptyData()) });
+    expect(await (await GET(req(`datos?v=${version}`, "GET", undefined, c))).json()).toEqual({ version, libre: false });
   });
   it("muchos dispositivos marcan a la vez la misma semana sin pisarse", async () => {
     const c = await session();
